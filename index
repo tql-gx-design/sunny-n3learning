@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLPT N3 SCRIPT DECODER</title>
+    <style>
+        /* CSS RESET & SWISS TYPOGRAPHY BASE */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+            background-color: #EBEBEB;
+            color: #111111;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* WEB DASHBOARD LAYOUT (SIDEBAR + MAIN) */
+        .app-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR STYLE */
+        aside {
+            width: 280px;
+            background-color: #FFFFFF;
+            border-right: 2px solid #111111;
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .sys-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #666666;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        .streak-box {
+            border: 2px solid #111111;
+            padding: 12px;
+            background-color: #F8F8F8;
+            margin-bottom: 24px;
+        }
+
+        .streak-val {
+            font-size: 28px;
+            font-weight: 800;
+            color: #D90429;
+        }
+
+        /* NAV MENU */
+        .nav-list { list-style: none; }
+        .nav-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: 1px solid transparent;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #555555;
+            margin-bottom: 4px;
+        }
+        .nav-item:hover { color: #111111; background-color: #F0F0F0; }
+        .nav-item.active {
+            background-color: #111111;
+            color: #FFFFFF;
+        }
+
+        /* MAIN CONTENT AREA */
+        main {
+            flex-grow: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+            background-color: #FFFFFF;
+        }
+
+        .main-header {
+            border-bottom: 2px solid #111111;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        /* 2-COLUMN GRID FOR CONTENT */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        /* MODULE BLOCKS */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #111111;
+            padding-bottom: 6px;
+            margin-bottom: 16px;
+        }
+
+        .section-num {
+            font-size: 11px;
+            font-weight: 800;
+            background-color: #111111;
+            color: #FFFFFF;
+            padding: 2px 6px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* SWISS TABLE DESIGN */
+        .swiss-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+        .swiss-table th {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            border-bottom: 2px solid #111111;
+            padding: 6px 8px;
+            background-color: #F8F8F8;
+            text-align: left;
+        }
+        .swiss-table td {
+            border-bottom: 1px solid #E0E0E0;
+            padding: 8px;
+        }
+        .japanese-text { font-weight: 700; font-size: 15px; }
+        .particle-tag { color: #D90429; font-weight: 800; }
+
+        /* RULE BOX */
+        .rule-card {
+            border-left: 3px solid #111111;
+            padding: 10px 14px;
+            background-color: #F8F8F8;
+            margin-bottom: 12px;
+        }
+        .rule-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+        .rule-desc { font-size: 12px; color: #333333; }
+
+        /* INTERACTIVE QUIZ ELEMENTS */
+        .quiz-card {
+            border: 1px solid #111111;
+            padding: 16px;
+            margin-bottom: 16px;
+            background-color: #FFFFFF;
+        }
+        .quiz-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+
+        /* INPUT FIELD */
+        .swiss-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #111111;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 8px;
+            outline: none;
+        }
+        .swiss-input:focus { border-color: #D90429; }
+
+        /* CHOICE BUTTONS */
+        .options-group { display: flex; gap: 8px; margin-bottom: 8px; }
+        .btn-option {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #111111;
+            background: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-option:hover { background-color: #F0F0F0; }
+
+        /* ACTION BUTTON */
+        .btn-action {
+            background-color: #111111;
+            color: #FFFFFF;
+            border: none;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        .btn-action:hover { background-color: #D90429; }
+
+        /* FEEDBACK STATES */
+        .feedback-msg {
+            margin-top: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+        .feedback-msg.correct { color: #008000; display: block; }
+        .feedback-msg.incorrect { color: #D90429; display: block; }
+
+        .btn-complete {
+            width: 100%;
+            padding: 12px;
+            background-color: #111111;
+            color: #FFFFFF;
+            border: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 24px;
+        }
+        .btn-complete:hover { background-color: #D90429; }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- LEFT SIDEBAR -->
+    <aside>
+        <div>
+            <div class="sys-title">System v2.0</div>
+            <h1>N3 Script Decoder</h1>
+
+            <div class="streak-box">
+                <div class="sys-title">Current Streak</div>
+                <div class="streak-val" id="streak-counter">🔥 1 DAY</div>
+            </div>
+
+            <div class="sys-title">Week 01 Modules</div>
+            <div class="nav-list">
+                <button class="nav-item active" onclick="switchDay(1)">01. は vs を (Spotlight)</button>
+                <button class="nav-item" onclick="switchDay(2)">02. で vs に (Stage/Target)</button>
+                <button class="nav-item" style="opacity: 0.4;">03. が (Emotion/Exist)</button>
+                <button class="nav-item" style="opacity: 0.4;">04. と / から / まで</button>
+                <button class="nav-item" style="opacity: 0.4;">05. ます / て形 (Verbs)</button>
+            </div>
+        </div>
+
+        <div class="sys-title" style="font-size: 9px;">Swiss Style / Grid Interface</div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main>
+        <div class="main-header">
+            <div>
+                <div class="sys-title">Week 01 / Day 01</div>
+                <h2 style="font-size: 20px; font-weight: 800;" id="day-title">01. は (wa) vs を (o)</h2>
+            </div>
+            <div class="sys-title" id="completion-status">STATUS: IN PROGRESS</div>
+        </div>
+
+        <div class="grid-2col">
+            <!-- LEFT COLUMN: INPUT / KNOWLEDGE -->
+            <div>
+                <div class="section-header">
+                    <span class="section-num">01</span>
+                    <h3 class="section-title">Vocabulary & Audio Anchors</h3>
+                </div>
+
+                <table class="swiss-table">
+                    <thead>
+                        <tr>
+                            <th>Kana/Kanji</th>
+                            <th>Romaji</th>
+                            <th>Audio Anchor</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="japanese-text">私（わたし）</td>
+                            <td>watashi</td>
+                            <td>Anime female lead</td>
+                            <td>I / Me</td>
+                        </tr>
+                        <tr>
+                            <td class="japanese-text">映画（えいが）</td>
+                            <td>eiga</td>
+                            <td>e-i-ga</td>
+                            <td>Movie</td>
+                        </tr>
+                        <tr>
+                            <td class="japanese-text">水（みず）</td>
+                            <td>mizu</td>
+                            <td>"Mizu, onegai"</td>
+                            <td>Water</td>
+                        </tr>
+                        <tr>
+                            <td class="japanese-text">見る（みる）</td>
+                            <td>miru</td>
+                            <td>"Mite!" (Look!)</td>
+                            <td>To watch</td>
+                        </tr>
+                        <tr>
+                            <td class="japanese-text">飲む（のむ）</td>
+                            <td>nomu</td>
+                            <td>"Nomu zo!"</td>
+                            <td>To drink</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="section-header">
+                    <span class="section-num">02</span>
+                    <h3 class="section-title">Particle Mechanics</h3>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-title"><span class="particle-tag">は (wa)</span> — The Spotlight</div>
+                    <div class="rule-desc">Sets the overall topic ("Speaking of..."). <br><code>私 [は] 学生です。</code></div>
+                </div>
+
+                <div class="rule-card">
+                    <div class="rule-title"><span class="particle-tag">を (o)</span> — The Action Ray</div>
+                    <div class="rule-desc">Points to the object being acted upon. <br><code>水 [を] 飲む。</code></div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: INTERACTIVE PRACTICE -->
+            <div>
+                <div class="section-header">
+                    <span class="section-num">03</span>
+                    <h3 class="section-title">Interactive Verification</h3>
+                </div>
+
+                <!-- QUESTION 1: MULTIPLE CHOICE -->
+                <div class="quiz-card">
+                    <div class="quiz-title">1. Select particles: 私（ &nbsp; ）アニメ（ &nbsp; ）見ます。</div>
+                    <div class="options-group">
+                        <button class="btn-option" onclick="checkChoice(this, true)">は / を</button>
+                        <button class="btn-option" onclick="checkChoice(this, false)">を / は</button>
+                        <button class="btn-option" onclick="checkChoice(this, false)">が / に</button>
+                    </div>
+                    <div class="feedback-msg" id="q1-feedback"></div>
+                </div>
+
+                <!-- QUESTION 2: TEXT INPUT -->
+                <div class="quiz-card">
+                    <div class="quiz-title">2. Type in Japanese/Romaji: "Drink water"</div>
+                    <input type="text" class="swiss-input" id="q2-input" placeholder="e.g. 水を飲む or mizu o nomu">
+                    <button class="btn-action" onclick="checkInput()">Verify Answer</button>
+                    <div class="feedback-msg" id="q2-feedback"></div>
+                </div>
+
+                <button class="btn-complete" onclick="completeDay()">✓ Complete Day 01 & Save</button>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // CHECK CHOICE QUESTION
+    function checkChoice(btn, isCorrect) {
+        const feedback = document.getElementById('q1-feedback');
+        if (isCorrect) {
+            feedback.className = "feedback-msg correct";
+            feedback.innerText = "✓ Correct! '私' is Topic (は), 'アニメ' is Target (を).";
+        } else {
+            feedback.className = "feedback-msg incorrect";
+            feedback.innerText = "✗ Incorrect. Try again.";
+        }
+    }
+
+    // CHECK INPUT QUESTION
+    function checkInput() {
+        const inputVal = document.getElementById('q2-input').value.trim().toLowerCase();
+        const feedback = document.getElementById('q2-feedback');
+        
+        if (inputVal.includes("水を飲む") || inputVal.includes("水を飲みます") || inputVal.includes("mizu o nomu")) {
+            feedback.className = "feedback-msg correct";
+            feedback.innerText = "✓ Excellent! 水 (Water) + を (Target) + 飲む (Verb).";
+        } else {
+            feedback.className = "feedback-msg incorrect";
+            feedback.innerText = "✗ Not quite. Key components needed: 水 + を + 飲む";
+        }
+    }
+
+    // SAVE & COMPLETE
+    function completeDay() {
+        localStorage.setItem('n3_day1_completed', 'true');
+        document.getElementById('completion-status').innerText = "STATUS: COMPLETED ✓";
+        document.getElementById('completion-status').style.color = "#008000";
+        alert("Day 01 Completed! Progress saved locally.");
+    }
+
+    // AUTO-LOAD SAVED PROGRESS
+    window.onload = function() {
+        if(localStorage.getItem('n3_day1_completed') === 'true') {
+            document.getElementById('completion-status').innerText = "STATUS: COMPLETED ✓";
+            document.getElementById('completion-status').style.color = "#008000";
+        }
+    }
+</script>
+
+</body>
+</html>
